@@ -13,16 +13,35 @@ type WhatsAppButtonProps = {
 };
 
 /**
+ * Pre-filled chat message. The customer sees it already typed in WhatsApp,
+ * so leads arrive with source attribution (SATU-WEB) out of the box.
+ */
+const DEFAULT_WA_MESSAGE =
+  'Здравствуйте! Хочу подобрать квартиру через сайт Satu Ordasy. Источник: SATU-WEB';
+
+/**
+ * Appends the default pre-filled message to a WhatsApp link unless the link
+ * already carries its own ?text= parameter (admin-configured message wins).
+ */
+function withPrefilledText(url: string): string {
+  if (/[?&]text=/.test(url)) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}text=${encodeURIComponent(DEFAULT_WA_MESSAGE)}`;
+}
+
+/**
  * Floating WhatsApp button — fixed in the bottom-right corner of the screen.
  *
  * - `position: fixed` → does NOT move when the page is scrolled
  * - Uses the official WhatsApp logo SVG (no external icon library)
  * - Green brand color (#25D366) with subtle scale-up on hover
+ * - Opens the chat with a pre-filled message
+ *   "Здравствуйте! Хочу подобрать квартиру через сайт Satu Ordasy. Источник: SATU-WEB"
  * - Renders nothing if no WhatsApp link or phone can be resolved
  *
  * Link resolution order:
  *   1. Social link with platform "WhatsApp" (project-level overrides global)
- *   2. Phone number → https://wa.me/<digits>
+ *   2. Phone number → https://wa.me/<digits>?text=<DEFAULT_WA_MESSAGE>
  *   3. Neither → render nothing (no dead button)
  *
  * Pure server component — no 'use client', no JS, just an <a> tag.
@@ -34,11 +53,12 @@ export function WhatsAppButton({ socials, phone }: WhatsAppButtonProps) {
   );
   let href: string | null = null;
   if (waSocial?.url) {
-    href = waSocial.url;
+    href = withPrefilledText(waSocial.url);
   } else if (phone) {
     // Normalize: strip everything except digits for wa.me format
     const digits = phone.replace(/\D/g, '');
-    if (digits.length >= 10) href = `https://wa.me/${digits}`;
+    if (digits.length >= 10)
+      href = withPrefilledText(`https://wa.me/${digits}`);
   }
   if (!href) return null;
 
