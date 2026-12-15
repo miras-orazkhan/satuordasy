@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getPrivacyPolicy } from '@/lib/settings';
-import { getSetting } from '@/lib/settings';
+import { db } from '@/lib/db';
+import { getPrivacyPolicy, getSetting, getFooter } from '@/lib/settings';
+import { WhatsAppButton } from '@/components/public/whatsapp-button';
 
 export const metadata: Metadata = {
   title: 'Политика конфиденциальности',
@@ -10,8 +11,12 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPage() {
-  const content = await getPrivacyPolicy();
-  const brandName = await getSetting('brandName');
+  const [content, brandName, socials, footer] = await Promise.all([
+    getPrivacyPolicy(),
+    getSetting('brandName'),
+    db.socialLink.findMany({ where: { projectId: null }, orderBy: { sortOrder: 'asc' } }),
+    getFooter(),
+  ]);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -72,6 +77,9 @@ export default async function PrivacyPage() {
           </Link>
         </div>
       </article>
+
+      {/* Floating WhatsApp button — fixed bottom-right, scroll-independent */}
+      <WhatsAppButton socials={socials} phone={footer.phone} />
     </main>
   );
 }

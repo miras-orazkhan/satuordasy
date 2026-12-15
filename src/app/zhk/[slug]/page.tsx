@@ -13,6 +13,7 @@ import { InteriorsSection } from '@/components/public/sections/interiors-section
 import { LeadFormSection } from '@/components/public/sections/lead-form-section';
 import { FooterSection } from '@/components/public/sections/footer-section';
 import { ProjectHeader } from '@/components/public/project-header';
+import { WhatsAppButton } from '@/components/public/whatsapp-button';
 
 // ISR — cache the rendered page for 5 minutes.
 // revalidatePath in admin actions purges the cache when content changes.
@@ -145,6 +146,10 @@ export default async function ProjectPage({ params }: Params) {
         showBackToProjects
         footer={footer}
       />
+
+      {/* Floating WhatsApp button — fixed bottom-right, scroll-independent.
+          Project socials override global; fallback to merged footer phone. */}
+      <WhatsAppButton socials={socials} phone={footer.phone} />
 
       <script
         type="application/ld+json"

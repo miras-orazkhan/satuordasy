@@ -5,6 +5,7 @@ import { getSetting, getHomePage, getFooter } from '@/lib/settings';
 import { ProjectsTabs } from '@/components/public/projects-tabs';
 import { getThemePreset } from '@/lib/theme-presets';
 import { FooterSection } from '@/components/public/sections/footer-section';
+import { WhatsAppButton } from '@/components/public/whatsapp-button';
 
 // ISR — cache for 5 minutes. revalidatePath in admin actions purges on save.
 export const revalidate = 300;
@@ -131,6 +132,9 @@ export default async function Home() {
         socials={socials}
         footer={footer}
       />
+
+      {/* Floating WhatsApp button — fixed bottom-right, scroll-independent */}
+      <WhatsAppButton socials={socials} phone={footer.phone} />
     </main>
   );
 }
